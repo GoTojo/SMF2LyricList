@@ -70,7 +70,7 @@ export function parseSMFWithLyrics(buffer: ArrayBuffer): ParsedSMF {
   if (headerId !== "MThd") throw new Error("Invalid SMF header");
 
   const headerLen = readUint32();
-  const formatType = readUint16();
+  // const formatType = readUint16();
   const numTracks = readUint16();
   const division = readUint16();
   const ticksPerQuarter = division & 0x7fff;

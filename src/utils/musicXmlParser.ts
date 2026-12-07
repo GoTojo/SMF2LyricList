@@ -53,7 +53,8 @@ export function parseMusicXML(xmlText: string): LyricEvent[] {
       const measureIndex = Number(measure.getAttribute("number")) - 1;
 
       // measure の先頭 tick を計算
-      const tick = calcMeasureStartTick(part, measureIndex, divisions);
+      // const tick = calcMeasureStartTick(part, measureIndex, divisions);
+      const tick = calcMeasureStartTick(part, measureIndex);
 
       tempoEvents.push({ tick, bpm });
     }
@@ -95,7 +96,8 @@ export function parseMusicXML(xmlText: string): LyricEvent[] {
 }
 
 // measure の先頭 tick を計算
-function calcMeasureStartTick(part: Element, measureIndex: number, divisions: number): number {
+// function calcMeasureStartTick(part: Element, measureIndex: number, divisions: number): number {
+function calcMeasureStartTick(part: Element, measureIndex: number): number {
   let tick = 0;
   const measures = Array.from(part.querySelectorAll("measure"));
 
