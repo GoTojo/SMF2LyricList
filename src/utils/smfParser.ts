@@ -1,5 +1,6 @@
-export type LyricEvent = {
-  timeMs: number;
+export type LyricData = {
+  startTimeMs: number;
+  endTimeMs: number;
   text: string;
 };
 
@@ -10,7 +11,7 @@ type TempoEvent = {
 
 export type ParsedSMF = {
   ticksPerQuarter: number;
-  lyrics: LyricEvent[];
+  lyrics: LyricData[];
 };
 
 export function parseSMFWithLyrics(buffer: ArrayBuffer): ParsedSMF {
@@ -71,18 +72,19 @@ export function parseSMFWithLyrics(buffer: ArrayBuffer): ParsedSMF {
 
   const headerLen = readUint32();
   // const formatType = readUint16();
+  offset += 2; // formatType
   const numTracks = readUint16();
   const division = readUint16();
   const ticksPerQuarter = division & 0x7fff;
 
   offset += headerLen - 6;
 
-  const lyrics: LyricEvent[] = [];
+  const lyrics: LyricData[] = [];
   const tempoEvents: TempoEvent[] = [
     { tick: 0, microsecondsPerQuarter: 500000 },
   ];
 
-  for (let t = 0; t < numTracks; t++) {
+  for (let track = 0; track < numTracks; track++) {
     const chunkId = readStr(4);
     if (chunkId !== "MTrk") throw new Error("Invalid track chunk");
 
@@ -91,6 +93,9 @@ export function parseSMFWithLyrics(buffer: ArrayBuffer): ParsedSMF {
 
     let currentTick = 0;
     let runningStatus = 0;
+
+    let lyric = "";
+    const noteEvents: { startMs: number; num: number, ch: number }[] = [];
 
     while (offset < trackEnd) {
       const delta = readVarLen();
@@ -103,12 +108,13 @@ export function parseSMFWithLyrics(buffer: ArrayBuffer): ParsedSMF {
       } else {
         runningStatus = statusByte;
       }
-
       if (statusByte === 0xff) {
+        // Meta Event
         const type = data.getUint8(offset++);
         const length = readVarLen();
 
         if (type === 0x51 && length === 3) {
+          // Set Tempo
           const usPerQuarter =
             (data.getUint8(offset) << 16) |
             (data.getUint8(offset + 1) << 8) |
@@ -118,26 +124,63 @@ export function parseSMFWithLyrics(buffer: ArrayBuffer): ParsedSMF {
             microsecondsPerQuarter: usPerQuarter,
           });
         } else if (type === 0x05) {
+          // Lyric Event
           const bytes = new Uint8Array(buffer.slice(offset, offset + length));
           const text = decodeLyric(bytes);
-          const timeMs = tickToMs(currentTick, tempoEvents, ticksPerQuarter);
-          lyrics.push({ timeMs, text });
+          lyric += text;
         }
 
         offset += length;
-      } else if ((statusByte & 0xf0) === 0x80 || (statusByte & 0xf0) === 0x90) {
-        offset += 2;
-      } else if ((statusByte & 0xf0) === 0xb0 || (statusByte & 0xf0) === 0xe0) {
-        offset += 2;
-      } else if ((statusByte & 0xf0) === 0xc0 || (statusByte & 0xf0) === 0xd0) {
-        offset += 1;
       } else if (statusByte === 0xf0 || statusByte === 0xf7) {
+        // SysEx Event
         const length = readVarLen();
         offset += length;
       } else {
-        throw new Error(`Unhandled status byte: ${statusByte.toString(16)}`);
+        // channel event
+        let status = statusByte & 0xf0;
+        if (status === 0x80 || status === 0x90) {
+          let num = data.getUint8(offset++);
+          let velo = data.getUint8(offset++);
+          let ch = statusByte & 0x0f;
+          if (status === 0x90 && velo > 0) {
+            // Note On
+            const noteOnIndex = noteEvents.findIndex(
+              (e) => e.num === num && e.ch === ch
+            );
+            if (noteOnIndex !== -1) {
+              // 既に同じノートがオンになっている場合、前のノートをオフにする
+              noteEvents.splice(noteOnIndex, 1);
+            }
+            noteEvents.push({
+              startMs: tickToMs(currentTick, tempoEvents, ticksPerQuarter),
+              num,
+              ch: ch,
+            });
+          } else {
+            // Note Off
+            const noteOnIndex = noteEvents.findIndex(
+              (e) => e.num === num && e.ch === ch
+            );
+            if (noteOnIndex !== -1) {
+              lyrics.push({
+                startTimeMs: noteEvents[noteOnIndex].startMs,
+                endTimeMs: tickToMs(currentTick, tempoEvents, ticksPerQuarter),
+                text: lyric,
+              });
+              lyric = "";
+              noteEvents.splice(noteOnIndex, 1);
+            }
+          }
+        } else if (status === 0xb0 || status === 0xe0) {
+          offset += 2;
+        } else if (status === 0xc0 || status === 0xd0) {
+          offset += 1;
+        } else {
+          throw new Error(`Unhandled status byte: ${statusByte.toString(16)}`);
+        }
       }
-    }
+    } // end of track
+    // lyric, noteEventsが残っていても無視する
   }
 
   return { ticksPerQuarter, lyrics };

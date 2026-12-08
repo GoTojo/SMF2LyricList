@@ -1,5 +1,5 @@
 // src/utils/srt.ts
-import type { LyricEvent } from "./smfParser.ts";
+import type { LyricData } from "./smfParser";
 
 function formatTime(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
@@ -13,11 +13,11 @@ function formatTime(ms: number): string {
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)},${pad(milli, 3)}`;
 }
 
-export function lyricsToSrt(lyrics: LyricEvent[], lineDurationMs = 2000): string {
+export function lyricsToSrt(lyrics: LyricData[]): string {
   return lyrics
     .map((lyric, index) => {
-      const start = formatTime(lyric.timeMs);
-      const end = formatTime(lyric.timeMs + lineDurationMs);
+      const start = formatTime(lyric.startTimeMs);
+      const end = formatTime(lyric.endTimeMs);
       return `${index + 1}\n${start} --> ${end}\n${lyric.text}\n`;
     })
     .join("\n");

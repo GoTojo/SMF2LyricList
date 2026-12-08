@@ -1,6 +1,7 @@
 // src/utils/musicXmlParser.ts
 export type LyricEvent = {
-  timeMs: number;
+  startTimeMs: number;
+  endTimeMs: number;
   text: string;
 };
 
@@ -80,9 +81,11 @@ export function parseMusicXML(xmlText: string): LyricEvent[] {
 
       // 歌詞がある場合 → 現在の時間を計算
       if (lyricNode) {
-        const timeMs = tickToMs(currentTick, tempoEvents, divisions);
+        const startTimeMs = tickToMs(currentTick, tempoEvents, divisions);
+        const endTimeMs = tickToMs(currentTick + duration, tempoEvents, divisions);
         lyrics.push({
-          timeMs,
+          startTimeMs: startTimeMs,
+          endTimeMs: endTimeMs,
           text: lyricNode.textContent ?? "",
         });
       }
