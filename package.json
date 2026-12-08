@@ -7,7 +7,9 @@
     "dev": "vite",
     "build:usage": "node scripts/buildUsage.mjs",
     "build": "tsc -b && vite build",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
