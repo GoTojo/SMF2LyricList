@@ -106,7 +106,7 @@ const App: React.FC = () => {
 
           <div className="bg-slate-900 rounded-xl border border-slate-800 p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium">SubRip結果</span>
+              <span className="text-sm font-medium">結果</span>
               <button
                 type="button"
                 onClick={handleDownload}
