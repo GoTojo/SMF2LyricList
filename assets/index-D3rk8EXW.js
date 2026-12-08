@@ -12,7 +12,7 @@ Error generating stack: `+e.message+`
                          file:text-sm file:font-semibold\r
                          file:bg-indigo-600 file:text-white\r
                          hover:file:bg-indigo-500\r
-                         cursor-pointer`}),i&&(0,S.jsx)(`p`,{className:`mt-2 text-sm text-red-400`,children:i})]}),(0,S.jsxs)(`div`,{className:`bg-slate-900 rounded-xl border border-slate-800 p-4`,children:[(0,S.jsxs)(`div`,{className:`flex items-center justify-between mb-2`,children:[(0,S.jsx)(`span`,{className:`text-sm font-medium`,children:`SubRip結果`}),(0,S.jsx)(`button`,{type:`button`,onClick:()=>{if(!e)return;let t=new Blob([e],{type:`text/plain;charset=utf-8`}),r=URL.createObjectURL(t),i=document.createElement(`a`);i.href=r,i.download=n,i.click(),URL.revokeObjectURL(r)},disabled:!e,className:`inline-flex items-center px-3 py-1.5 rounded-lg\r
+                         cursor-pointer`}),i&&(0,S.jsx)(`p`,{className:`mt-2 text-sm text-red-400`,children:i})]}),(0,S.jsxs)(`div`,{className:`bg-slate-900 rounded-xl border border-slate-800 p-4`,children:[(0,S.jsxs)(`div`,{className:`flex items-center justify-between mb-2`,children:[(0,S.jsx)(`span`,{className:`text-sm font-medium`,children:`結果`}),(0,S.jsx)(`button`,{type:`button`,onClick:()=>{if(!e)return;let t=new Blob([e],{type:`text/plain;charset=utf-8`}),r=URL.createObjectURL(t),i=document.createElement(`a`);i.href=r,i.download=n,i.click(),URL.revokeObjectURL(r)},disabled:!e,className:`inline-flex items-center px-3 py-1.5 rounded-lg\r
                            text-sm font-medium\r
                            bg-indigo-600 text-white\r
                            hover:bg-indigo-500\r
